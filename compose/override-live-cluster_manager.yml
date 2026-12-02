@@ -1,8 +1,15 @@
 # Phase 1a live-mount for cluster_manager - see override-live-system_manager.yml.
-# Same proto/*_pb2.py blocker: run `oak-dev protoc` first.
+# Same layout (package src/cluster_manager/, app cluster_manager.main:app) and
+# the same src/cluster_manager/proto/*_pb2.py prerequisite. From
+# cluster_orchestrator/cluster-manager:
+#   python -m grpc_tools.protoc -Isrc --python_out=src --grpc_python_out=src \
+#     --pyi_out=src src/cluster_manager/proto/cluster_registration.proto
 services:
   cluster_manager:
     working_dir: /src
     volumes:
-      - ${OAKESTRA_REPO}/cluster_orchestrator/cluster-manager:/src
-    command: gunicorn --reload --bind [::]:10100 cluster_manager:app
+      - ${OAKESTRA_REPO}/cluster_orchestrator/cluster-manager/src:/src
+    command: >-
+      gunicorn --reload --bind [::]:10100
+      --logger-class oakestra_logging.gunicorn.StructuredGunicornLogger
+      cluster_manager.main:app
