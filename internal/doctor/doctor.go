@@ -40,7 +40,7 @@ var checks = []namedCheck{
 	{"docker + compose", "oakestra-deploy .../orchestrator.yml", false, checkDockerCompose},
 	{"kernel vs mongo pin", "CLAUDE.md, MongoDB SERVER-121912", false, checkKernelMongoPin},
 	{"host arch vs docker arch", "worker/Dockerfile", false, checkArch},
-	{"proto/*_pb2.py generated", "oakestra/.gitignore", false, checkProto},
+	{"protobuf *_pb2.py stubs generated", "oakestra/.gitignore", false, checkProto},
 	{"Go toolchain", "builds oak-dev itself, the cross-compiled binaries, and the E2E suite (./e2e/...)", false, checkGoToolchain},
 	{"oak CLI on PATH", "needed for `oak-dev status`", true, checkOakCLI},
 	{"stale oakestra network/volumes", "`down --volumes` exists for this", false, checkStaleNetwork},
@@ -84,7 +84,7 @@ type Fixer struct {
 func Fixers() []Fixer {
 	return []Fixer{
 		{
-			Name:   "generate proto/*_pb2.py",
+			Name:   "generate protobuf *_pb2.py stubs",
 			Needed: func(cfg *config.Config) bool { ok, _, _ := checkProto(cfg); return !ok },
 			Run:    FixProto,
 		},
@@ -192,10 +192,12 @@ func checkArch(cfg *config.Config) (bool, string, string) {
 func checkProto(cfg *config.Config) (bool, string, string) {
 	var missing []string
 	for _, c := range components.All() {
-		if !c.NeedsProtoStubs {
+		if c.ProtoFile == "" {
 			continue
 		}
-		t := filepath.Join(cfg.SourceDir(c), "proto", "clusterRegistration_pb2.py")
+		// FixProto writes <name>_pb2.py next to the .proto (see components.Component.ProtoFile).
+		stub := strings.TrimSuffix(c.ProtoFile, ".proto") + "_pb2.py"
+		t := filepath.Join(cfg.SourceDir(c), stub)
 		if _, err := os.Stat(t); err != nil {
 			missing = append(missing, t)
 		}

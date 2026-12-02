@@ -21,7 +21,7 @@ marked (optional) only gate one command, so they don't fail the run.
 
 --fix repairs what it can rather than only telling you how:
 
-  proto/*_pb2.py            generated into your oakestra checkout
+  protobuf *_pb2.py stubs   generated into your oakestra checkout
   the oak CLI configuration pointed at this local stack
 
 Both of those write outside this repo, so --fix names every file and setting
